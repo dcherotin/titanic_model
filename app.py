@@ -1,0 +1,37 @@
+import pandas as pd
+import streamlit as st
+import joblib
+
+#load the files
+model=joblib.load('titanic_model.pkl')  
+scaler=joblib.load('scaler.pkl')    
+encoder=joblib.load('titanic_encoder.pkl')  
+feature_names=joblib.load('feature_names.pkl')
+
+#streamlit application title
+st.title('Titanic Survival Prediction')
+st.write('This app predicts whether a passenger survived the Titanic disaster based on their features.')
+st.write('Please enter the passenger details below:')
+
+#inputs
+pclass = st.selectbox('Passenger Class', options=[1, 2, 3])
+age = st.number_input('Age', min_value=0, max_value=100, value=25)
+sex = st.selectbox('Sex', options=['male', 'female'])
+sibsp = st.number_input('Number of Siblings/Spouses Aboard', min_value=0, value=0)
+parch = st.number_input('Number of Parents/Children Aboard', min_value=0, value=0)
+fare = st.slider('Fare', min_value=0.0, max_value=100.0, value=10.0)
+embarked = st.selectbox('Port of Embarkation', options=['S', 'C', 'Q'])
+survived=st.button('Predict Survival')
+
+#creating a dataframe for the input data
+input_data=pd.DataFrame([[pclass,age,sex,sibsp,parch,fare,embarked,survived]], columns=feature_names)
+
+#scaling the input features
+input_data_scaled=scaler.transform(input_data)
+
+#making the prediction
+prediction=model.predict(input_data_scaled)[0]
+
+#displaying the prediction
+st.write('Prediction: ', 'Survived' if prediction == 1 else 'Did Not Survive')
+
